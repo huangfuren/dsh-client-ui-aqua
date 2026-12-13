@@ -1,5 +1,38 @@
 # Changelog
 
+## v1.2.0
+
+**适配 dsh 0.3.0-rc.1：主开关卡片迁插件页标签行 + peer 声明清理。**
+
+- **主开关卡片从 `settings.plugins.tab` 迁到 `plugins.tab`（插件页标签行）。** 旧槽位
+  连同 `@deepseek-ai/dsh-client-ui-settings-plugins` 包一起在宿主 0.2.2-rc.3 被删除
+  （官方升级指南 settings-section-plugins-page）；rc.1 真机复验发现中间替代
+  `settings.section` 会把每个插件配置页都挤进设置弹窗侧栏，列表变乱。最终挂
+  `plugins.tab`（0.3.0-rc.1 `dsh-client-ui-plugin-manager` 声明，官方「插件市场」
+  标签同款挂法）：`label` 即标签文字（玻璃主题），`order`(100) 排在「插件市场」
+  之后。卡片的 `id`(aqua) / `store` / `locale` / `inject` 声明与组件逻辑零改动。
+  `lib/client.js` 与 `src/` 同步修改（本机暂缺 tsdown clientBundle 预设，直接等价
+  改写预构建产物）；类型引用改 `PropsRuntime<'plugins.tab'>`，SlotMap merge 改从
+  `@deepseek-ai/dsh-client-ui-plugin-manager/client` 类型导入。
+- **标签文字动态解析**：注册期经 `locale.bind(NS)` 取 `t` 解析 `aqua.title`
+  （同 dsh-sync 的做法），bind 不可用时回退中文常量。
+- **`peerDependencies` 移除 `@deepseek-ai/dsh-client-ui-settings-plugins`**：该包
+  已不存在（同 v1.1.1 移除 dsh-invariants peer 的理由）。
+- **`react` peer 放宽为 `>=18.2.0 <20`**：dsh 0.2.3-alpha.2 起客户端运行时升级到
+  React 19.3（官方升级指南 react-19-client-runtime），插件从浏览器共享模块表拿到的
+  就是 React 19；`^18.2.0` 已不能如实反映运行时。放宽区间同时覆盖旧代宿主（React 18）
+  与现行为主（React 19）。本仓未使用任何 React 19 移除的 API（无 `ReactDOM.render` /
+  `findDOMNode` / `defaultProps` / 字符串 ref / 全局 `JSX` 命名空间依赖），运行时无感；
+  `src/` 里唯一的 `JSX.Element` 标注改为 `import type { JSX } from 'react'`（React 19
+  类型把 JSX 命名空间移进 react 包）。
+- **`dsh.compatibility.dshReleases` 补 `0.3.0-rc.1`。** 判定依据：rc.1 内
+  `ctx.theme.getTheme` / `overrideTokens` 仍在（theme-layer 依赖的 API 未动），
+  `settings.general.item` 槽位仍在（General 两行的挂载点未受 settings 迁移影响），
+  `dsh-client-ui-primitives` 包根 require 与 `/client` 等价（client-packages-dynamic-plugins
+  升级指南明示的两条兼容承诺覆盖本仓用法），`dsh-client-store` 仍静态链接。
+  ⚠️ 静态核查通过；玻璃视觉效果建议在 rc.1 上启动后目视复验一次（0.2.3-alpha.2 的
+  样式挂载机制有调整：编译后样式改由框架在挂载时安装）。
+
 ## v1.1.1
 
 - **移除 invariant 伴生模块（死代码）。** 删除 `src/invariant.ts` 与产物 `lib/invariant.js`，
