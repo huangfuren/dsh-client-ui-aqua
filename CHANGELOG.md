@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.2.1
+
+**新增配置页挂载面开关（CARD_SURFACE）。**
+
+- `src/client/index.ts` 与预构建 `lib/client.js` 新增 `CARD_SURFACE` 常量：
+  `"plugins.tab"`（默认，插件页顶部标签行）/ `"settings.section"`（设置弹窗侧栏
+  条目，旧行为）。想换挂载面改这一行常量即可，两个挂载面各自保留原有的 order
+  与声明（标签行 100 排「插件市场」之后；侧栏 order 5 + `key: NS` 原位）。
+- `AquaPluginCardComponentProps` 槽位类型放宽为
+  `PropsRuntime<'plugins.tab' | 'settings.section'>`（两挂载面共用一个组件）。
+- 其余零改动。
+
 ## v1.2.0
 
 **适配 dsh 0.3.0-rc.1：主开关卡片迁插件页标签行 + peer 声明清理。**

@@ -1,7 +1,8 @@
 /**
- * Aqua card registered as a Plugins-page tab (`plugins.tab`): the master
- * on/off switch — name, description, and one toggle. Every other knob lives
- * in the General settings' Appearance row.
+ * Aqua card registered either as a Plugins-page tab (`plugins.tab`, default)
+ * or as a Settings-sidebar section (`settings.section`, via CARD_SURFACE):
+ * the master on/off switch — name, description, and one toggle. Every other
+ * knob lives in the General settings' Appearance row.
  */
 import * as uiPrimitives from '@deepseek-ai/dsh-client-ui-primitives'
 // React 19 类型把 JSX 命名空间移到了 react 包的具名导出（全局 JSX 不复存在）。
@@ -28,7 +29,7 @@ export interface AquaPluginCardInjected {
 
 /** Full component props: runtime share + store share + locale seat + injected face. */
 export type AquaPluginCardComponentProps =
-  PropsRuntime<'plugins.tab'> & PropsStore<ReturnType<typeof createAquaRowStore>>
+  PropsRuntime<'plugins.tab' | 'settings.section'> & PropsStore<ReturnType<typeof createAquaRowStore>>
   & PropsLocale<'settings.aqua'> & InjectFace<AquaPluginCardInjected>
 
 /**

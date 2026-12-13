@@ -146,21 +146,24 @@ export function apply(ctx: ClientContext): void {
     }
   }
 
-  // Master switch card as a Plugins-page tab (`plugins.tab`).
+  // Master switch card: mountable on either surface (flip CARD_SURFACE to restore
+  // the Settings-sidebar entry).
+  //   'plugins.tab'      → Plugins-page tab row (default; the slot the official
+  //                        Discover/market tab uses; order 100 places it after 插件市场)
+  //   'settings.section' → Settings dialog sidebar entry (old behavior; order 5)
   // History: 0.2.0 removed `settings.plugin.item`; 0.2.2-rc.3 removed the
   // short-lived `settings.plugins.tab` slot together with its package
-  // (upgrade guide settings-section-plugins-page), and the interim replacement
-  // was `settings.section` — a Settings-sidebar entry. On 0.3.0-rc.1 the card
-  // moves out of the Settings sidebar entirely and onto the Plugins page tab
-  // row (the slot the official Discover/market tab uses); `label` names the
-  // tab and `order` places it after 插件市场.
-  // Tab label: bind t at registration time (same pattern as dsh-sync) with a
-  // zh fallback when binding is unavailable.
+  // (upgrade guide settings-section-plugins-page); the interim replacement
+  // `settings.section` crowded the Settings sidebar (observed on 0.3.0-rc.1).
+  // Tab/section label: bind t at registration time (same pattern as dsh-sync)
+  // with a zh fallback when binding is unavailable.
+  const CARD_SURFACE: 'plugins.tab' | 'settings.section' = 'plugins.tab'
+  const surface = CARD_SURFACE === 'settings.section' ? 'settings.section' : 'plugins.tab'
   const sectionT = (ctx.locale as { bind?: (ns: string) => (key: string) => string }).bind?.(NS) ?? null
-  ctx.slots.inject('plugins.tab', () => ctx.slots.register({
-    name: 'plugins.tab',
+  ctx.slots.inject(surface, () => ctx.slots.register({
+    name: surface,
     id: 'aqua',
-    order: 100,
+    ...(surface === 'plugins.tab' ? { order: 100 } : { order: 5, key: NS }),
     store: pluginStore,
     locale: NS,
     label: sectionT === null ? () => zh['aqua.title'] : () => sectionT('aqua.title'),
